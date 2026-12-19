@@ -101,6 +101,7 @@
                             <button id="btnSkins" type="button" class="secondary-btn">Skins</button>
                             <button id="btnMenuMute" type="button" class="secondary-btn">Ton: AN</button>
                         </div>
+                        <button id="btnMenuGraphics" type="button" class="secondary-btn">Grafik-Einstellungen</button>
                     </div>
 
                     <div class="panel-box manual-box">
@@ -120,6 +121,30 @@
                     </div>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- Grafik-Modal -->
+    <div id="graphicsModal" class="overlay modal hidden ui-block">
+        <div class="modal-card gfx-card">
+            <h2>Grafik-Einstellungen</h2>
+            <p class="muted-text">Nur visuelle Qualität — Spielmechanik &amp; Steuerung bleiben unverändert.</p>
+            <div class="section-label gfx-sec">Qualitätsstufe</div>
+            <div class="gfx-presets">
+                <button id="gfxLow" type="button" class="diff-btn">Niedrig</button>
+                <button id="gfxMedium" type="button" class="diff-btn">Mittel</button>
+                <button id="gfxHigh" type="button" class="diff-btn">Hoch</button>
+                <button id="gfxUltra" type="button" class="diff-btn">Ultra</button>
+            </div>
+            <div class="section-label gfx-sec">Effekte</div>
+            <div class="gfx-toggles">
+                <button id="gfxTextures" type="button" class="gfx-toggle">Texturen: AN</button>
+                <button id="gfxShadows" type="button" class="gfx-toggle">Schatten &amp; AO: AN</button>
+                <button id="gfxParticles" type="button" class="gfx-toggle">Partikel: AN</button>
+                <button id="gfxPostFx" type="button" class="gfx-toggle">Post-FX &amp; Licht: AN</button>
+                <button id="gfxAberration" type="button" class="gfx-toggle">Aberration (Impact): AN</button>
+            </div>
+            <button id="btnCloseGraphics" type="button" class="primary-btn mt">Schließen</button>
         </div>
     </div>
 
@@ -143,6 +168,7 @@
             <p id="pauseText" class="muted-text"></p>
             <div class="stack-buttons">
                 <button id="btnResume" type="button" class="primary-btn">Weiterspielen</button>
+                <button id="btnPauseGraphics" type="button" class="secondary-btn">Grafik-Einstellungen</button>
                 <button id="btnPauseRestart" type="button" class="secondary-btn">Neu starten</button>
                 <button id="btnPauseMenu" type="button" class="secondary-btn">Zum Hauptmenü</button>
             </div>

@@ -1,4 +1,5 @@
 import { BALANCE } from "../config/balance.js";
+import { applyGraphicsPreset, createGraphicsState } from "../config/graphics.js";
 import { getItemDef } from "../config/items.js";
 import { SKINS, getSkinById } from "../config/skins.js";
 import { TEXTS } from "../config/texts_de.js";
@@ -30,6 +31,9 @@ export class Game {
         this.audio.setMuted(this.settings.muted);
         this.lighting = new LightingSystem();
         this.renderer = new GameRenderer(this.assets, this.lighting);
+        this.graphics = createGraphicsState("high");
+        this.viewW = window.innerWidth;
+        this.viewH = window.innerHeight;
         this.ui = new UIManager(this);
 
         this.mode = "menu"; // menu | playing | paused | nightComplete | qte | revive | gameOver | victory
@@ -45,6 +49,7 @@ export class Game {
         this.initRun();
         this.assets.preloadAll().then(() => {
             this.ui.syncSettings(this.settings);
+            this.ui.syncGraphics(this.graphics);
             this.ui.renderSkinsModal();
             this.ui.showScreen("menu");
             requestAnimationFrame(ts => this.loop(ts));
@@ -81,8 +86,29 @@ export class Game {
     }
 
     resize() {
-        this.canvas.width = window.innerWidth;
-        this.canvas.height = window.innerHeight;
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const dprCap = this.graphics ? this.graphics.dprCap : 1.5;
+        const dpr = Math.min(window.devicePixelRatio || 1, dprCap);
+        this.viewW = w;
+        this.viewH = h;
+        this.canvas.width = Math.max(1, Math.round(w * dpr));
+        this.canvas.height = Math.max(1, Math.round(h * dpr));
+        this.canvas.style.width = `${w}px`;
+        this.canvas.style.height = `${h}px`;
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    setGraphicsPreset(presetId) {
+        applyGraphicsPreset(this.graphics, presetId);
+        this.resize();
+        this.ui.syncGraphics(this.graphics);
+    }
+
+    toggleGraphicsOption(key) {
+        if (typeof this.graphics[key] !== "boolean") return;
+        this.graphics[key] = !this.graphics[key];
+        this.ui.syncGraphics(this.graphics);
     }
 
     initRun() {
@@ -103,6 +129,7 @@ export class Game {
         this.splats = [];
         this.bananas = [];
         this.particles = [];
+        this.renderer.resetVisuals();
         this.radio = {
             placed: false,
             active: false,
@@ -159,8 +186,8 @@ export class Game {
         this.player.hotbar[0] = { id: "kaka", count: BALANCE.items.poopStartAmmo };
 
         this.camera = {
-            x: clamp(this.player.x - this.canvas.width / 2, 0, Math.max(0, this.map.width - this.canvas.width)),
-            y: clamp(this.player.y - this.canvas.height / 2, 0, Math.max(0, this.map.height - this.canvas.height)),
+            x: clamp(this.player.x - this.viewW / 2, 0, Math.max(0, this.map.width - this.viewW)),
+            y: clamp(this.player.y - this.viewH / 2, 0, Math.max(0, this.map.height - this.viewH)),
         };
 
         this.qte = {
@@ -401,7 +428,7 @@ export class Game {
         const playerSkin = getSkinById("player", this.settings.playerSkin);
         const teacherSkin = getSkinById("teacher", this.settings.teacherSkin);
 
-        this.renderer.render(this.ctx, this.canvas.width, this.canvas.height, {
+        this.renderer.render(this.ctx, this.viewW, this.viewH, {
             map: this.map,
             player: this.player,
             teacher: this.teacher,
@@ -423,6 +450,7 @@ export class Game {
             mode: this.mode,
             mouseX: this.input.mouseX,
             mouseY: this.input.mouseY,
+            graphics: this.graphics,
         });
 
         this.input.endFrame();
@@ -582,8 +610,8 @@ export class Game {
         this.updateInteraction(dt);
 
         // Kamera weich folgen
-        const targetCamX = clamp(p.x - this.canvas.width / 2, 0, Math.max(0, this.map.width - this.canvas.width));
-        const targetCamY = clamp(p.y - this.canvas.height / 2, 0, Math.max(0, this.map.height - this.canvas.height));
+        const targetCamX = clamp(p.x - this.viewW / 2, 0, Math.max(0, this.map.width - this.viewW));
+        const targetCamY = clamp(p.y - this.viewH / 2, 0, Math.max(0, this.map.height - this.viewH));
         this.camera.x += (targetCamX - this.camera.x) * clamp(dt * 8, 0, 1);
         this.camera.y += (targetCamY - this.camera.y) * clamp(dt * 8, 0, 1);
 

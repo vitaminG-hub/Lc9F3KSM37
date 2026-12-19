@@ -43,6 +43,7 @@ export class UIManager {
             gameOver: document.getElementById("gameOverScreen"),
             victory: document.getElementById("victoryScreen"),
             skins: document.getElementById("skinsModal"),
+            graphics: document.getElementById("graphicsModal"),
         };
 
         this.qteOverlay = document.getElementById("qteOverlay");
@@ -140,6 +141,20 @@ export class UIManager {
         bind("btnSkins", () => this.openSkinsModal());
         bind("btnCloseSkins", () => this.closeSkinsModal());
         bind("btnMenuMute", () => this.game.toggleMute());
+        bind("btnMenuGraphics", () => this.openGraphicsModal());
+        bind("btnPauseGraphics", () => this.openGraphicsModal());
+        bind("btnCloseGraphics", () => this.closeGraphicsModal());
+
+        bind("gfxLow", () => this.game.setGraphicsPreset("low"));
+        bind("gfxMedium", () => this.game.setGraphicsPreset("medium"));
+        bind("gfxHigh", () => this.game.setGraphicsPreset("high"));
+        bind("gfxUltra", () => this.game.setGraphicsPreset("ultra"));
+
+        bind("gfxTextures", () => this.game.toggleGraphicsOption("textures"));
+        bind("gfxShadows", () => this.game.toggleGraphicsOption("shadows"));
+        bind("gfxParticles", () => this.game.toggleGraphicsOption("particles"));
+        bind("gfxPostFx", () => this.game.toggleGraphicsOption("postFx"));
+        bind("gfxAberration", () => this.game.toggleGraphicsOption("aberration"));
 
         bind("hudMuteBtn", () => this.game.toggleMute());
         bind("hudPauseBtn", () => this.game.togglePause());
@@ -189,11 +204,47 @@ export class UIManager {
 
     showScreen(name) {
         for (const [key, el] of Object.entries(this.screens)) {
-            if (!el || key === "skins") continue;
+            if (!el || key === "skins" || key === "graphics") continue;
             el.classList.toggle("hidden", key !== name);
         }
         if (this.hud) {
             this.hud.classList.toggle("hidden", name === "menu");
+        }
+    }
+
+    openGraphicsModal() {
+        this.syncGraphics(this.game.graphics);
+        this.screens.graphics?.classList.remove("hidden");
+    }
+
+    closeGraphicsModal() {
+        this.screens.graphics?.classList.add("hidden");
+    }
+
+    syncGraphics(gfx) {
+        if (!gfx) return;
+        const mapPreset = {
+            low: "gfxLow",
+            medium: "gfxMedium",
+            high: "gfxHigh",
+            ultra: "gfxUltra",
+        };
+        for (const [preset, id] of Object.entries(mapPreset)) {
+            document.getElementById(id)?.classList.toggle("active", gfx.preset === preset);
+        }
+        const toggles = [
+            ["gfxTextures", "textures", "Texturen"],
+            ["gfxShadows", "shadows", "Schatten & AO"],
+            ["gfxParticles", "particles", "Partikel"],
+            ["gfxPostFx", "postFx", "Post-FX & Licht"],
+            ["gfxAberration", "aberration", "Aberration (Impact)"],
+        ];
+        for (const [id, key, label] of toggles) {
+            const el = document.getElementById(id);
+            if (!el) continue;
+            const on = Boolean(gfx[key]);
+            el.textContent = `${label}: ${on ? "AN" : "AUS"}`;
+            el.classList.toggle("on", on);
         }
     }
 

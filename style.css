@@ -46,11 +46,11 @@ html, body {
 }
 
 .hud-card {
-    background: var(--panel-bg);
-    border: 1px solid var(--panel-border);
-    backdrop-filter: blur(8px);
+    background: linear-gradient(165deg, rgba(16, 28, 46, 0.88), rgba(8, 15, 26, 0.88));
+    border: 1px solid rgba(186, 210, 238, 0.24);
+    backdrop-filter: blur(10px);
     border-radius: 12px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
 .hud-top-left {
@@ -702,3 +702,41 @@ html, body {
 }
 
 .mt { margin-top: 10px; }
+
+/* ==================== GRAFIK-EINSTELLUNGEN ==================== */
+.gfx-card { max-width: 520px; border-color: rgba(56, 189, 248, 0.45); }
+.gfx-sec { margin: 14px 0 8px; }
+.gfx-presets {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+}
+.gfx-toggles {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+}
+.gfx-toggle {
+    padding: 9px 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    background: rgba(15, 23, 42, 0.85);
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: border-color 0.12s, background 0.12s, color 0.12s;
+}
+.gfx-toggle.on {
+    border-color: rgba(56, 189, 248, 0.65);
+    background: rgba(14, 165, 233, 0.18);
+    color: #e0f2fe;
+}
+.gfx-toggle:hover {
+    border-color: rgba(248, 250, 252, 0.5);
+}
+@media (max-width: 520px) {
+    .gfx-presets { grid-template-columns: repeat(2, 1fr); }
+    .gfx-toggles { grid-template-columns: 1fr; }
+}
