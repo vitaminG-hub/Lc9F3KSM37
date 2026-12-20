@@ -16,9 +16,9 @@ export const MANUAL_START_TEXT = {
         "allein mit Frau Stöcker. Finde Schlüssel, Brecheisen und Werkzeuge, schalte notfalls " +
         "den Strom ab und entkomme in Nacht 5 über das Pooldeck ins Rettungsboot!",
 
-    // TODO: HIER EIGENEN TEXT EINFÜGEN — Autor / Entwickler / Danksagung
+    
     authorLabel: "Entwickler",
-    authorBody: "TODO: HIER EIGENEN TEXT EINFÜGEN — Dein Name / Klasse / Credits hier eintragen."
+    authorBody: "Juden und Frau Stöcker"
 };
 // =====================================================================
 
