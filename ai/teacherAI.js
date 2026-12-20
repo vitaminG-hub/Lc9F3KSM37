@@ -22,6 +22,7 @@ export class TeacherAI {
         this.audio = audio;
 
         this.reset(map.teacherSpawn.x, map.teacherSpawn.y);
+        
     }
 
     reset(x, y) {
@@ -544,26 +545,57 @@ export class TeacherAI {
 
             // Anti-Stuck-Überwachung
             const moved = Math.hypot(this.x - this.lastX, this.y - this.lastY);
-            if (moved < speed * dt * 0.15) {
-                this.stuckTimer += dt;
-                if (this.stuckTimer > 0.75) {
-                    this.path = this.pf.findPath(this.x, this.y, this.targetPos.x, this.targetPos.y);
-                    this.pathTimer = 0.5;
-                    if (this.stuckTimer > 1.8 && this.state === "PATROL") {
-                        this.pickPatrolTarget(unlockedMaxZone);
-                    }
-                    this.stuckTimer = 0;
-                }
-            } else {
-                this.stuckTimer = 0;
-            }
-            this.lastX = this.x;
-            this.lastY = this.y;
-        } else {
-            this.vx = 0;
-            this.vy = 0;
+if (moved < speed * dt * 0.15) {
+    this.stuckTimer += dt;
+    this.hardStuckTimer += dt;
+
+    if (this.stuckTimer > 0.75) {
+        this.path = this.pf.findPath(this.x, this.y, this.targetPos.x, this.targetPos.y);
+        this.pathTimer = 0.4;
+        this.stuckTimer = 0;
+    }
+
+    if (this.hardStuckTimer > 2.2) {
+        this.path = [];
+        this.hardStuckTimer = 0;
+        if (this.state === "PATROL" || this.state === "REPAIR_DELAY") {
+            this.pickPatrolTarget(unlockedMaxZone);
+        } else if (this.state === "SUSPICIOUS" || this.state === "SEARCH" || this.state === "CHASE") {
+            // Сдвигаем цель на доступную точку патруля рядом, чтобы не долбиться в дверь
+            this.lastKnownPos = null;
+            this.investigatePos = null;
+            this.state = "PATROL";
+            this.pickPatrolTarget(unlockedMaxZone);
+            
+            if (this.pathTimer <= 0 || this.path.length === 0) {
+    this.path = this.pf.findPath(this.x, this.y, this.targetPos.x, this.targetPos.y);
+    this.pathTimer = BALANCE.teacher.pathUpdateInterval;
+}
+
+while (this.path.length > 0 && dist(this.x, this.y, this.path[0].x, this.path[0].y) < 22) {
+    this.path.shift();
+}
+
+// Если путь пустой — не идём напрямую сквозь закрытую дверь/стену
+if (this.path.length === 0) {
+    this.vx = 0;
+    this.vy = 0;
+    this.stuckTimer += dt * 1.5;
+    // оставляем анти-стак ниже, чтобы она быстро переключилась
+} else {
+    // ... дальше твой расчёт dx, dy, moveWithCollision ...
+}
+
+            
         }
     }
+} else {
+    this.stuckTimer = 0;
+    this.hardStuckTimer = 0;
+}
+}
+}
+
 
     pickPatrolTarget(unlockedMaxZone) {
         const candidates = this.map.patrolPoints.filter(p => p.zone <= unlockedMaxZone);
