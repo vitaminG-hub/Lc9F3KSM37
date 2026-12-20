@@ -9,7 +9,7 @@ export const SKINS = {
     player: [
         {
             id: "koscher_classic",
-            name: "Vitamin (Original)",
+            name: "Koscher (Original)",
             src: "images/koscher.png",
             accentColor: "#38bdf8",
             fallbackEmoji: "😎",
