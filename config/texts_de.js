@@ -10,7 +10,7 @@ export const MANUAL_START_TEXT = {
     // TODO: HIER EIGENEN TEXT EINFÜGEN — Kurze Beschreibung / Story auf dem Startbildschirm
     introTitle: "Über dieses Spiel",
     introBody:
-        "TODO: HIER EIGENEN TEXT EINFÜGEN — Fünf Nächte an Bord einer riesigen Luxusyacht, " +
+        "Fünf Nächte an Bord einer riesigen Luxusyacht, " +
         "allein mit Frau Stöcker. Finde Schlüssel, Brecheisen und Werkzeuge, schalte notfalls " +
         "den Strom ab und entkomme in Nacht 5 über das Pooldeck ins Rettungsboot!",
 
