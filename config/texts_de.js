@@ -2,6 +2,8 @@
  * Zentrale deutsche Textdatei für "Five Nights at Stöcker".
  * 100% der Spieltexte liegen hier.
  */
+// config/poopLines.js (или прямо в конфиге текстов)
+export const POOP_THROW_LINES = ["Ist das Koscher!?", "Natüürlich ist das Koscher!!"];
 
 // =====================================================================
 // TODO: HIER EIGENEN TEXT EINFÜGEN (Startbildschirm & Autoren-Hinweis)
@@ -16,7 +18,7 @@ export const MANUAL_START_TEXT = {
 
     // TODO: HIER EIGENEN TEXT EINFÜGEN — Autor / Entwickler / Danksagung
     authorLabel: "Entwickler",
-    authorBody: "TODO: HIER EIGENEN TEXT EINFÜGEN — Dein Name / Klasse / Credits hier eintragen.",
+    authorBody: "TODO: HIER EIGENEN TEXT EINFÜGEN — Dein Name / Klasse / Credits hier eintragen."
 };
 // =====================================================================
 
@@ -35,7 +37,7 @@ export const TEXTS = {
         soundOn: "Ton: AN",
         soundOff: "Ton: AUS",
         playAgain: "Nochmal spielen",
-        back: "Zurück",
+        back: "Zurück"
     },
 
     difficulty: {
@@ -43,7 +45,7 @@ export const TEXTS = {
         leicht: "Leicht",
         leichtDesc: "Machbares QTE beim Fang + 1 kostenlose Wiederbelebung in derselben Sektion.",
         schwer: "Schwer",
-        schwerDesc: "Ohne Baseballschläger kaum zu entkommen. Keine Wiederbelebung!",
+        schwerDesc: "Ohne Baseballschläger kaum zu entkommen. Keine Wiederbelebung!"
     },
 
     controlsHint: [
@@ -56,7 +58,7 @@ export const TEXTS = {
         ["Mausrad", "Slot wechseln"],
         ["LKS", "Item benutzen / werfen"],
         ["1", "Debug-Modus"],
-        ["Esc / P", "Pause"],
+        ["Esc / P", "Pause"]
     ],
 
     hud: {
@@ -75,7 +77,7 @@ export const TEXTS = {
         radioNeedsBatteries: "Rekorder: {n}/2 Batterien",
         keyring: "Schlüsselbund",
         noKeys: "Keine Schlüssel",
-        poopCooldown: "Nachladen...",
+        poopCooldown: "Nachladen..."
     },
 
     states: {
@@ -89,7 +91,7 @@ export const TEXTS = {
         GO_TO_RADIO: "♪?",
         TURN_OFF_RADIO: "♪!",
         STUNNED: "★",
-        CAPTURE: "!!",
+        CAPTURE: "!!"
     },
 
     zones: {
@@ -97,26 +99,26 @@ export const TEXTS = {
         2: "Sektion 2 — Lager & Werkdeck",
         3: "Sektion 3 — Nordflügel & Oberkabinen",
         4: "Sektion 4 — Brücke & VIP-Suites",
-        5: "Sektion 5 — Außendeck, Pool & Rettungsboot",
+        5: "Sektion 5 — Außendeck, Pool & Rettungsboot"
     },
 
     nightComplete: {
         1: {
             title: "Du hast Nacht 1 überlebt!",
-            subtitle: "Die nächste Sektion ist nun geöffnet. Achte auf das Brecheisen!",
+            subtitle: "Die nächste Sektion ist nun geöffnet. Achte auf das Brecheisen!"
         },
         2: {
             title: "Du hast Nacht 2 überlebt!",
-            subtitle: "Du hast die Tür lautstark aufgebrochen! Der Weg nach Norden ist frei.",
+            subtitle: "Du hast die Tür lautstark aufgebrochen! Der Weg nach Norden ist frei."
         },
         3: {
             title: "Du hast Nacht 3 überlebt!",
-            subtitle: "Achterdeck freigeschaltet. Bleib leise und nutze deine Ausrüstung!",
+            subtitle: "Achterdeck freigeschaltet. Bleib leise und nutze deine Ausrüstung!"
         },
         4: {
             title: "Du hast Nacht 4 überlebt!",
-            subtitle: "Letzte Nacht! Erreiche den Pool auf dem Außendeck und flieh mit dem Boot!",
-        },
+            subtitle: "Letzte Nacht! Erreiche den Pool auf dem Außendeck und flieh mit dem Boot!"
+        }
     },
 
     screens: {
@@ -134,7 +136,7 @@ export const TEXTS = {
         victoryText: "Du hast das Rettungsboot erreicht und alle 5 Nächte bei Frau Stöcker überlebt!",
         qteTitle: "ERWISCHT!",
         qteHint: "Drücke schnell [E] oder [LKS], um dich loszureißen!",
-        qteBatSaved: "Baseballschläger eingesetzt! Frau Stöcker ist betäubt!",
+        qteBatSaved: "Baseballschläger eingesetzt! Frau Stöcker ist betäubt!"
     },
 
     prompts: {
@@ -158,7 +160,7 @@ export const TEXTS = {
         radioPlace: "[LKS] Aufstellen & starten",
         radioNeedBat: "Rekorder braucht {n} Batterie(n)",
         radioActive: "Läuft laut! Lockt Frau Stöcker an",
-        escapeBoat: "[E] Mit dem Rettungsboot fliehen!",
+        escapeBoat: "[E] Mit dem Rettungsboot fliehen!"
     },
 
     toasts: {
@@ -185,7 +187,11 @@ export const TEXTS = {
         doorUnlocked: "Tür entriegelt!",
         noRevives: "Keine Wiederbelebung mehr übrig!",
         debugOn: "Debug-Modus AKTIV (Taste 1)",
-        debugOff: "Debug-Modus AUS",
+        debugOff: "Debug-Modus AUS"
+    },
+
+    playerLines: {
+        poopThrow: ["Ist das Koscher!?", "Natüürlich ist das Koscher!!"]
     },
 
     // Humorvolle deutsche Sprüche von Frau Stöcker
@@ -195,41 +201,25 @@ export const TEXTS = {
             "Ab auf den Flur!",
             "Kein Rennen auf der Yacht!",
             "Das gibt einen Verweis!",
-            "Sofort herkommen!",
+            "Sofort herkommen!"
         ],
         suspicious: [
             "Wer war das?",
             "Hab ich da was gehört?",
             "Ein Karton?! Mitten im Flur?",
-            "Hm... sehr verdächtig!",
+            "Hm... sehr verdächtig!"
         ],
         poopHit: [
             "IGITT! Was soll das?!",
             "Das riecht hier verdächtig!",
             "SOFORT zum Direktor!",
-            "Meine schöne Jacke!",
+            "Meine schöne Jacke!"
         ],
-        banana: [
-            "WHOAAA! Wer legt hier Obst hin?!",
-            "Aua! Mein Rücken!",
-        ],
-        bat: [
-            "AU! Das ist Sachbeschädigung!",
-            "Hey! Nicht ins Gesicht!",
-        ],
-        power: [
-            "Wer hat das Licht ausgemacht?!",
-            "Na warte... wo ist der Kasten?",
-            "Kein Strom, kein Spaß!",
-        ],
-        radio: [
-            "Diese Musik ist zu laut!",
-            "Sofort ausmachen!",
-        ],
-        camera: [
-            "Die Kamera lügt nie!",
-            "Aha! Auf dem Monitor gesehen!",
-        ],
+        banana: ["WHOAAA! Wer legt hier Obst hin?!", "Aua! Mein Rücken!"],
+        bat: ["AU! Das ist Sachbeschädigung!", "Hey! Nicht aufs Gesicht!"],
+        power: ["Wer hat das Licht ausgemacht?!", "Na warte... wo ist der Kasten?", "Kein Strom, kein Spaß!"],
+        radio: ["Diese Musik ist zu laut!", "Sofort ausmachen!"],
+        camera: ["Die Kamera lügt nie!", "Aha! Auf dem Monitor gesehen!"]
     },
 
     debug: {
@@ -241,6 +231,6 @@ export const TEXTS = {
         shortenPower: "Licht-Timer = 5s",
         stunTeacher: "Stöcker betäuben",
         skipNight: "Nacht freischalten",
-        refillKaka: "Kaka auffüllen",
-    },
+        refillKaka: "Kaka auffüllen"
+    }
 };

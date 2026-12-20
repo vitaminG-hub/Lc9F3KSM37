@@ -8,13 +8,13 @@
 export const SKINS = {
     player: [
         {
-            id: "vitamin_classic",
+            id: "koscher_classic",
             name: "Vitamin (Original)",
-            src: "images/vitamin.png",
+            src: "images/koscher.png",
             accentColor: "#38bdf8",
             fallbackEmoji: "😎",
-            cropTopRatio: 0.22, // Schneidet leeren oberen Rand für sauberere Skalierung ab
-            isDefault: true,
+            cropTopRatio: 0.1, // Schneidet leeren oberen Rand für sauberere Skalierung ab
+            isDefault: true
         },
         {
             id: "player_kapitaen",
@@ -24,7 +24,7 @@ export const SKINS = {
             fallbackEmoji: "🧑‍✈️",
             badgeText: "KAPT.",
             cropTopRatio: 0.0,
-            isPlaceholder: true,
+            isPlaceholder: true
         },
         {
             id: "player_taucher",
@@ -34,8 +34,8 @@ export const SKINS = {
             fallbackEmoji: "🤿",
             badgeText: "NVG",
             cropTopRatio: 0.0,
-            isPlaceholder: true,
-        },
+            isPlaceholder: true
+        }
     ],
 
     teacher: [
@@ -46,7 +46,7 @@ export const SKINS = {
             accentColor: "#ef4444",
             fallbackEmoji: "👩‍🏫",
             cropTopRatio: 0.14,
-            isDefault: true,
+            isDefault: true
         },
         {
             id: "stoecker_direktorin",
@@ -56,7 +56,7 @@ export const SKINS = {
             fallbackEmoji: "📋",
             badgeText: "TEST!",
             cropTopRatio: 0.0,
-            isPlaceholder: true,
+            isPlaceholder: true
         },
         {
             id: "stoecker_kapitaenin",
@@ -66,12 +66,12 @@ export const SKINS = {
             fallbackEmoji: "⚓",
             badgeText: "CHEFE",
             cropTopRatio: 0.0,
-            isPlaceholder: true,
-        },
-    ],
+            isPlaceholder: true
+        }
+    ]
 };
 
 export function getSkinById(role, id) {
     const list = SKINS[role] || [];
-    return list.find(s => s.id === id) || list[0];
+    return list.find((s) => s.id === id) || list[0];
 }

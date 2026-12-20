@@ -1,224 +1,226 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="de">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Five Nights at Stöcker</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
-    <!-- Spiel-Canvas (kein doppeltes Canvas-HUD mehr!) -->
-    <canvas id="gameCanvas"></canvas>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Five Nights at Stöcker</title>
+        <link rel="stylesheet" href="style.css" />
+    </head>
+    <body>
+        <!-- Spiel-Canvas (kein doppeltes Canvas-HUD mehr!) -->
+        <canvas id="gameCanvas"></canvas>
 
-    <!-- Einheitliches deutsches HTML-HUD -->
-    <div id="hud" class="hidden">
-        <div class="hud-top-left hud-card">
-            <div class="hud-row">
-                <span id="hudNight" class="hud-night">Nacht 1 / 5</span>
-                <span id="hudPower" class="hud-power">⚡ Strom: AN</span>
-                <span id="hudRevive" class="hud-revive">♥ Rettung: 1</span>
-            </div>
-            <div id="hudZone" class="hud-zone">Sektion 1 — Hauptsalon &amp; Kombüse</div>
-            <div class="bars">
-                <div class="bar-wrap">
-                    <span class="bar-label">Ausdauer</span>
-                    <div class="bar"><div id="hudStaminaFill" class="bar-fill stamina"></div></div>
+        <!-- Einheitliches deutsches HTML-HUD -->
+        <div id="hud" class="hidden">
+            <div class="hud-top-left hud-card">
+                <div class="hud-row">
+                    <span id="hudNight" class="hud-night">Nacht 1 / 5</span>
+                    <span id="hudPower" class="hud-power">⚡ Strom: AN</span>
+                    <span id="hudRevive" class="hud-revive">♥ Rettung: 1</span>
                 </div>
-                <div class="bar-wrap short">
-                    <span class="bar-label">Dash</span>
-                    <div class="bar"><div id="hudDashFill" class="bar-fill dash"></div></div>
+                <div id="hudZone" class="hud-zone">Sektion 1 — Hauptsalon &amp; Kombüse</div>
+                <div class="bars">
+                    <div class="bar-wrap">
+                        <span class="bar-label">Ausdauer</span>
+                        <div class="bar"><div id="hudStaminaFill" class="bar-fill stamina"></div></div>
+                    </div>
+                    <div class="bar-wrap short">
+                        <span class="bar-label">Dash</span>
+                        <div class="bar"><div id="hudDashFill" class="bar-fill dash"></div></div>
+                    </div>
                 </div>
-            </div>
-            <div id="hudStatusChips" class="chips"></div>
-        </div>
-
-        <div class="hud-top-right">
-            <button id="hudMuteBtn" type="button" class="icon-btn ui-block" title="Ton an/aus">🔊</button>
-            <button id="hudPauseBtn" type="button" class="icon-btn ui-block" title="Pause">⏸</button>
-        </div>
-
-        <div class="hud-bottom">
-            <div class="keyring-bar hud-card">
-                <span class="keyring-title">Schlüsselbund:</span>
-                <div id="keyringList" class="keyring-list"></div>
-            </div>
-            <div id="activeItemTip" class="active-tip"></div>
-            <div id="hotbar" class="hotbar ui-block"></div>
-        </div>
-    </div>
-
-    <!-- Benachrichtigungen (Toasts) -->
-    <div id="toast" class="toast hidden"></div>
-
-    <!-- QTE-Overlay beim Fang -->
-    <div id="qteOverlay" class="overlay qte-overlay hidden ui-block">
-        <div class="qte-card">
-            <h2 id="qteTitle">ERWISCHT!</h2>
-            <p id="qteHint">Drücke schnell [E] oder [LKS], um dich loszureißen!</p>
-            <div class="qte-bar"><div id="qteBarFill" class="qte-bar-fill"></div></div>
-            <div class="qte-timer"><div id="qteTimerFill" class="qte-timer-fill"></div></div>
-        </div>
-    </div>
-
-    <!-- Debug-Panel (Taste 1) -->
-    <aside id="debugPanel" class="debug-panel hidden ui-block">
-        <div id="debugTitle" class="debug-title">DEBUG-MODUS (Taste 1)</div>
-        <div id="debugInfo" class="debug-info"></div>
-        <div class="debug-grid">
-            <button id="dbgGiveAll" type="button">Alle Items geben</button>
-            <button id="dbgNextDoor" type="button">Zur nächsten Tür</button>
-            <button id="dbgBoat" type="button">Zum Rettungsboot</button>
-            <button id="dbgPower" type="button">Strom An/Aus</button>
-            <button id="dbgShortenPower" type="button">Licht-Timer = 5s</button>
-            <button id="dbgStun" type="button">Stöcker betäuben</button>
-            <button id="dbgSkipNight" type="button">Nacht freischalten</button>
-            <button id="dbgKaka" type="button">Kaka auffüllen</button>
-        </div>
-    </aside>
-
-    <!-- Startbildschirm -->
-    <div id="menuScreen" class="overlay ui-block">
-        <div class="menu-card">
-            <div class="menu-header">
-                <h1 id="menuTitle">Five Nights at Stöcker</h1>
-                <p id="menuSubtitle" class="subtitle"></p>
+                <div id="hudStatusChips" class="chips"></div>
             </div>
 
-            <div class="menu-grid">
-                <div class="menu-col">
-                    <div class="panel-box">
-                        <div id="diffLabel" class="section-label">Schwierigkeitsgrad</div>
-                        <div class="diff-buttons">
-                            <button id="btnDiffLeicht" type="button" class="diff-btn active">Leicht</button>
-                            <button id="btnDiffSchwer" type="button" class="diff-btn">Schwer</button>
+            <div class="hud-top-right">
+                <button id="hudMuteBtn" type="button" class="icon-btn ui-block" title="Ton an/aus">🔊</button>
+                <button id="hudPauseBtn" type="button" class="icon-btn ui-block" title="Pause">⏸</button>
+            </div>
+
+            <div class="hud-bottom">
+                <div class="keyring-bar hud-card">
+                    <span class="keyring-title">Schlüsselbund:</span>
+                    <div id="keyringList" class="keyring-list"></div>
+                </div>
+                <div id="activeItemTip" class="active-tip"></div>
+                <div id="hotbar" class="hotbar ui-block"></div>
+            </div>
+        </div>
+
+        <!-- Benachrichtigungen (Toasts) -->
+        <div id="toast" class="toast hidden"></div>
+
+        <!-- QTE-Overlay beim Fang -->
+        <div id="qteOverlay" class="overlay qte-overlay hidden ui-block">
+            <div class="qte-card">
+                <h2 id="qteTitle">ERWISCHT!</h2>
+                <p id="qteHint">Drücke schnell [E] oder [LKS], um dich loszureißen!</p>
+                <div class="qte-bar"><div id="qteBarFill" class="qte-bar-fill"></div></div>
+                <div class="qte-timer"><div id="qteTimerFill" class="qte-timer-fill"></div></div>
+            </div>
+        </div>
+
+        <!-- Debug-Panel (Taste 1) -->
+        <aside id="debugPanel" class="debug-panel hidden ui-block">
+            <div id="debugTitle" class="debug-title">DEBUG-MODUS (Taste 1)</div>
+            <div id="debugInfo" class="debug-info"></div>
+            <div class="debug-grid">
+                <button id="dbgGiveAll" type="button">Alle Items geben</button>
+                <button id="dbgNextDoor" type="button">Zur nächsten Tür</button>
+                <button id="dbgBoat" type="button">Zum Rettungsboot</button>
+                <button id="dbgPower" type="button">Strom An/Aus</button>
+                <button id="dbgShortenPower" type="button">Licht-Timer = 5s</button>
+                <button id="dbgStun" type="button">Stöcker betäuben</button>
+                <button id="dbgSkipNight" type="button">Nacht freischalten</button>
+                <button id="dbgKaka" type="button">Kaka auffüllen</button>
+            </div>
+        </aside>
+
+        <!-- Startbildschirm -->
+        <div id="menuScreen" class="overlay ui-block">
+            <div class="menu-card">
+                <div class="menu-header">
+                    <h1 id="menuTitle">Five Nights at Stöcker</h1>
+                    <p id="menuSubtitle" class="subtitle"></p>
+                </div>
+
+                <div class="menu-grid">
+                    <div class="menu-col">
+                        <div class="panel-box">
+                            <div id="diffLabel" class="section-label">Schwierigkeitsgrad</div>
+                            <div class="diff-buttons">
+                                <button id="btnDiffLeicht" type="button" class="diff-btn active">Leicht</button>
+                                <button id="btnDiffSchwer" type="button" class="diff-btn">Schwer</button>
+                            </div>
+                            <p id="diffDesc" class="muted-text"></p>
                         </div>
-                        <p id="diffDesc" class="muted-text"></p>
-                    </div>
 
-                    <div class="action-buttons">
-                        <button id="btnStart" type="button" class="primary-btn">Spiel starten</button>
-                        <div class="sub-actions">
-                            <button id="btnSkins" type="button" class="secondary-btn">Skins</button>
-                            <button id="btnMenuMute" type="button" class="secondary-btn">Ton: AN</button>
+                        <div class="action-buttons">
+                            <button id="btnStart" type="button" class="primary-btn">Spiel starten</button>
+                            <div class="sub-actions">
+                                <button id="btnSkins" type="button" class="secondary-btn">Skins</button>
+                                <button id="btnMenuMute" type="button" class="secondary-btn">Ton: AN</button>
+                            </div>
+                            <button id="btnMenuGraphics" type="button" class="secondary-btn">
+                                Grafik-Einstellungen
+                            </button>
                         </div>
-                        <button id="btnMenuGraphics" type="button" class="secondary-btn">Grafik-Einstellungen</button>
+
+                        <div class="panel-box manual-box">
+                            <h3 id="manualIntroTitle"></h3>
+                            <p id="manualIntroBody"></p>
+                            <div class="author-line">
+                                <strong id="manualAuthorLabel"></strong>:
+                                <span id="manualAuthorBody"></span>
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="panel-box manual-box">
-                        <h3 id="manualIntroTitle"></h3>
-                        <p id="manualIntroBody"></p>
-                        <div class="author-line">
-                            <strong id="manualAuthorLabel"></strong>:
-                            <span id="manualAuthorBody"></span>
+                    <div class="menu-col">
+                        <div class="panel-box">
+                            <div class="section-label">Steuerung</div>
+                            <ul id="controlsList" class="controls-list"></ul>
                         </div>
                     </div>
                 </div>
+            </div>
+        </div>
 
-                <div class="menu-col">
-                    <div class="panel-box">
-                        <div class="section-label">Steuerung</div>
-                        <ul id="controlsList" class="controls-list"></ul>
-                    </div>
+        <!-- Grafik-Modal -->
+        <div id="graphicsModal" class="overlay modal hidden ui-block">
+            <div class="modal-card gfx-card">
+                <h2>Grafik-Einstellungen</h2>
+                <p class="muted-text">Nur visuelle Qualität — Spielmechanik &amp; Steuerung bleiben unverändert.</p>
+                <div class="section-label gfx-sec">Qualitätsstufe</div>
+                <div class="gfx-presets">
+                    <button id="gfxLow" type="button" class="diff-btn">Niedrig</button>
+                    <button id="gfxMedium" type="button" class="diff-btn">Mittel</button>
+                    <button id="gfxHigh" type="button" class="diff-btn">Hoch</button>
+                    <button id="gfxUltra" type="button" class="diff-btn">Ultra</button>
+                </div>
+                <div class="section-label gfx-sec">Effekte</div>
+                <div class="gfx-toggles">
+                    <button id="gfxTextures" type="button" class="gfx-toggle">Texturen: AN</button>
+                    <button id="gfxShadows" type="button" class="gfx-toggle">Schatten &amp; AO: AN</button>
+                    <button id="gfxParticles" type="button" class="gfx-toggle">Partikel: AN</button>
+                    <button id="gfxPostFx" type="button" class="gfx-toggle">Post-FX &amp; Licht: AN</button>
+                    <button id="gfxAberration" type="button" class="gfx-toggle">Aberration (Impact): AN</button>
+                </div>
+                <button id="btnCloseGraphics" type="button" class="primary-btn mt">Schließen</button>
+            </div>
+        </div>
+
+        <!-- Skins-Modal -->
+        <div id="skinsModal" class="overlay modal hidden ui-block">
+            <div class="modal-card wide">
+                <h2 id="skinsTitle">Skins auswählen</h2>
+                <p id="skinsHint" class="muted-text"></p>
+                <h3 id="skinsPlayerTitle">Spieler</h3>
+                <div id="skinsPlayerList" class="skins-grid"></div>
+                <h3 id="skinsTeacherTitle">Frau Stöcker</h3>
+                <div id="skinsTeacherList" class="skins-grid"></div>
+                <button id="btnCloseSkins" type="button" class="primary-btn mt">Schließen</button>
+            </div>
+        </div>
+
+        <!-- Pause -->
+        <div id="pauseScreen" class="overlay hidden ui-block">
+            <div class="modal-card">
+                <h2 id="pauseTitle">Pause</h2>
+                <p id="pauseText" class="muted-text"></p>
+                <div class="stack-buttons">
+                    <button id="btnResume" type="button" class="primary-btn">Weiterspielen</button>
+                    <button id="btnPauseGraphics" type="button" class="secondary-btn">Grafik-Einstellungen</button>
+                    <button id="btnPauseRestart" type="button" class="secondary-btn">Neu starten</button>
+                    <button id="btnPauseMenu" type="button" class="secondary-btn">Zum Hauptmenü</button>
                 </div>
             </div>
         </div>
-    </div>
 
-    <!-- Grafik-Modal -->
-    <div id="graphicsModal" class="overlay modal hidden ui-block">
-        <div class="modal-card gfx-card">
-            <h2>Grafik-Einstellungen</h2>
-            <p class="muted-text">Nur visuelle Qualität — Spielmechanik &amp; Steuerung bleiben unverändert.</p>
-            <div class="section-label gfx-sec">Qualitätsstufe</div>
-            <div class="gfx-presets">
-                <button id="gfxLow" type="button" class="diff-btn">Niedrig</button>
-                <button id="gfxMedium" type="button" class="diff-btn">Mittel</button>
-                <button id="gfxHigh" type="button" class="diff-btn">Hoch</button>
-                <button id="gfxUltra" type="button" class="diff-btn">Ultra</button>
-            </div>
-            <div class="section-label gfx-sec">Effekte</div>
-            <div class="gfx-toggles">
-                <button id="gfxTextures" type="button" class="gfx-toggle">Texturen: AN</button>
-                <button id="gfxShadows" type="button" class="gfx-toggle">Schatten &amp; AO: AN</button>
-                <button id="gfxParticles" type="button" class="gfx-toggle">Partikel: AN</button>
-                <button id="gfxPostFx" type="button" class="gfx-toggle">Post-FX &amp; Licht: AN</button>
-                <button id="gfxAberration" type="button" class="gfx-toggle">Aberration (Impact): AN</button>
-            </div>
-            <button id="btnCloseGraphics" type="button" class="primary-btn mt">Schließen</button>
-        </div>
-    </div>
-
-    <!-- Skins-Modal -->
-    <div id="skinsModal" class="overlay modal hidden ui-block">
-        <div class="modal-card wide">
-            <h2 id="skinsTitle">Skins auswählen</h2>
-            <p id="skinsHint" class="muted-text"></p>
-            <h3 id="skinsPlayerTitle">Spieler</h3>
-            <div id="skinsPlayerList" class="skins-grid"></div>
-            <h3 id="skinsTeacherTitle">Frau Stöcker</h3>
-            <div id="skinsTeacherList" class="skins-grid"></div>
-            <button id="btnCloseSkins" type="button" class="primary-btn mt">Schließen</button>
-        </div>
-    </div>
-
-    <!-- Pause -->
-    <div id="pauseScreen" class="overlay hidden ui-block">
-        <div class="modal-card">
-            <h2 id="pauseTitle">Pause</h2>
-            <p id="pauseText" class="muted-text"></p>
-            <div class="stack-buttons">
-                <button id="btnResume" type="button" class="primary-btn">Weiterspielen</button>
-                <button id="btnPauseGraphics" type="button" class="secondary-btn">Grafik-Einstellungen</button>
-                <button id="btnPauseRestart" type="button" class="secondary-btn">Neu starten</button>
-                <button id="btnPauseMenu" type="button" class="secondary-btn">Zum Hauptmenü</button>
+        <!-- Nacht überlebt -->
+        <div id="nightScreen" class="overlay hidden ui-block">
+            <div class="modal-card night-card">
+                <div class="night-badge">★ ★ ★</div>
+                <h2 id="nightCompleteTitle">Du hast Nacht 1 überlebt!</h2>
+                <p id="nightCompleteSub" class="muted-text"></p>
+                <button id="btnNightContinue" type="button" class="primary-btn">Weiter zur nächsten Nacht</button>
             </div>
         </div>
-    </div>
 
-    <!-- Nacht überlebt -->
-    <div id="nightScreen" class="overlay hidden ui-block">
-        <div class="modal-card night-card">
-            <div class="night-badge">★ ★ ★</div>
-            <h2 id="nightCompleteTitle">Du hast Nacht 1 überlebt!</h2>
-            <p id="nightCompleteSub" class="muted-text"></p>
-            <button id="btnNightContinue" type="button" class="primary-btn">Weiter zur nächsten Nacht</button>
-        </div>
-    </div>
-
-    <!-- Wiederbelebung (Leicht) -->
-    <div id="reviveScreen" class="overlay hidden ui-block">
-        <div class="modal-card revive-card">
-            <h2 id="reviveTitle">Zweite Chance!</h2>
-            <p id="reviveText" class="muted-text"></p>
-            <button id="btnReviveContinue" type="button" class="primary-btn">Weiterspielen</button>
-        </div>
-    </div>
-
-    <!-- Game Over -->
-    <div id="gameOverScreen" class="overlay hidden ui-block">
-        <div class="modal-card danger-card">
-            <h2 id="gameOverTitle">GAME OVER</h2>
-            <p id="gameOverText" class="muted-text"></p>
-            <div class="stack-buttons">
-                <button id="btnGameOverRestart" type="button" class="primary-btn danger">Neu starten</button>
-                <button id="btnGameOverMenu" type="button" class="secondary-btn">Zum Hauptmenü</button>
+        <!-- Wiederbelebung (Leicht) -->
+        <div id="reviveScreen" class="overlay hidden ui-block">
+            <div class="modal-card revive-card">
+                <h2 id="reviveTitle">Zweite Chance!</h2>
+                <p id="reviveText" class="muted-text"></p>
+                <button id="btnReviveContinue" type="button" class="primary-btn">Weiterspielen</button>
             </div>
         </div>
-    </div>
 
-    <!-- Sieg -->
-    <div id="victoryScreen" class="overlay hidden ui-block">
-        <div class="modal-card victory-card">
-            <div class="night-badge">🚤 🎉</div>
-            <h2 id="victoryTitle">Entkommen!</h2>
-            <p id="victoryText" class="muted-text"></p>
-            <div class="stack-buttons">
-                <button id="btnVictoryRestart" type="button" class="primary-btn">Nochmal spielen</button>
-                <button id="btnVictoryMenu" type="button" class="secondary-btn">Zum Hauptmenü</button>
+        <!-- Game Over -->
+        <div id="gameOverScreen" class="overlay hidden ui-block">
+            <div class="modal-card danger-card">
+                <h2 id="gameOverTitle">GAME OVER</h2>
+                <p id="gameOverText" class="muted-text"></p>
+                <div class="stack-buttons">
+                    <button id="btnGameOverRestart" type="button" class="primary-btn danger">Neu starten</button>
+                    <button id="btnGameOverMenu" type="button" class="secondary-btn">Zum Hauptmenü</button>
+                </div>
             </div>
         </div>
-    </div>
 
-    <script type="module" src="main.js"></script>
-</body>
+        <!-- Sieg -->
+        <div id="victoryScreen" class="overlay hidden ui-block">
+            <div class="modal-card victory-card">
+                <div class="night-badge">🚤 🎉</div>
+                <h2 id="victoryTitle">Entkommen!</h2>
+                <p id="victoryText" class="muted-text"></p>
+                <div class="stack-buttons">
+                    <button id="btnVictoryRestart" type="button" class="primary-btn">Nochmal spielen</button>
+                    <button id="btnVictoryMenu" type="button" class="secondary-btn">Zum Hauptmenü</button>
+                </div>
+            </div>
+        </div>
+
+        <script type="module" src="main.js"></script>
+    </body>
 </html>

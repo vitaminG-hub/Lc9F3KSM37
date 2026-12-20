@@ -54,6 +54,32 @@ export class InputManager {
             this.justPressed.add(code);
         }
         this.keys.add(code);
+        
+        const key = (e.key || "").toLowerCase();
+        const hasCtrl = e.ctrlKey || e.metaKey; // metaKey — на случай Cmd на macOS
+        const hasShift = e.shiftKey;
+
+        const isBlockedCombo =
+            (hasCtrl && ["KeyF", "KeyV", "KeyG", "KeyS", "KeyP"].includes(code)) ||
+            (hasShift && ["KeyF", "KeyV"].includes(code)) ||
+            (hasCtrl && hasShift && ["KeyF", "KeyI", "KeyJ"].includes(code));
+
+        if (
+            (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(code) || isBlockedCombo) &&
+            !this.isBlockedByUI(document.activeElement)
+        ) {
+            e.preventDefault();
+        }
+
+        // Если не хочешь, чтобы при Ctrl+V/Ctrl+F игра ещё и регистрировала нажатие самой клавиши:
+        if (hasCtrl && ["KeyF", "KeyV"].includes(code)) {
+            return;
+        }
+
+        if (!this.keys.has(code)) {
+            this.justPressed.add(code);
+        }
+        this.keys.add(code);
     }
 
     handleKeyUp(e) {

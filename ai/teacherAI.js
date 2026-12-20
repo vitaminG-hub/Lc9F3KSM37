@@ -22,10 +22,14 @@ export class TeacherAI {
         this.audio = audio;
 
         this.reset(map.teacherSpawn.x, map.teacherSpawn.y);
-        
     }
 
     reset(x, y) {
+        this.stuckTimer = 0;
+        this.hardStuckTimer = 0;
+        this.lastX = x;
+        this.lastY = y;
+
         this.x = x;
         this.y = y;
         this.vx = 0;
@@ -40,14 +44,14 @@ export class TeacherAI {
         this.state = "PATROL";
         this.stateTimer = 0;
 
-        this.suspicion = 0;         // 0..100
-        this.memoryTimer = 0;       // Echter Erinnerungs-Timer (KEIN Reset pro Frame!)
-        this.lastKnownPos = null;   // Letzte gesehene/gehörte Position
+        this.suspicion = 0; // 0..100
+        this.memoryTimer = 0; // Echter Erinnerungs-Timer (KEIN Reset pro Frame!)
+        this.lastKnownPos = null; // Letzte gesehene/gehörte Position
         this.investigatePos = null;
 
-        this.dirtyTimer = 0;        // Kaka-Verlangsamung
-        this.stunTimer = 0;         // Schläger / Banane Betäubung
-        this.captureCooldown = 0;   // Schutz nach Betäubung
+        this.dirtyTimer = 0; // Kaka-Verlangsamung
+        this.stunTimer = 0; // Schläger / Banane Betäubung
+        this.captureCooldown = 0; // Schutz nach Betäubung
         this.hitFlashTimer = 0;
 
         this.path = [];
@@ -58,7 +62,7 @@ export class TeacherAI {
         this.lastY = y;
 
         this.canSeePlayer = false;
-        this.visionRays = [];       // Für Renderer & Debug-Overlay
+        this.visionRays = []; // Für Renderer & Debug-Overlay
 
         this.footprints = [];
         this.footprintTimer = 0;
@@ -96,7 +100,7 @@ export class TeacherAI {
             x: cx - this.hitW / 2,
             y: cy - this.hitH / 2,
             w: this.hitW,
-            h: this.hitH,
+            h: this.hitH
         };
     }
 
@@ -111,7 +115,7 @@ export class TeacherAI {
         if (this.state === "SUSPICIOUS" || this.state === "SEARCH") {
             return {
                 text: this.suspicion >= 65 ? TEXTS.states.ALERT : TEXTS.states.SUSPICIOUS,
-                color: "#f59e0b",
+                color: "#f59e0b"
             };
         }
         return { text: TEXTS.states.PATROL, color: "#f8fafc" };
@@ -161,7 +165,10 @@ export class TeacherAI {
         // Kassettenrekorder lockt auch über größere Distanz!
         if (source === "radio") {
             if (dist(this.x, this.y, x, y) <= radius) {
-                if (this.state !== "CHASE" || dist(this.x, this.y, this.lastKnownPos?.x || 0, this.lastKnownPos?.y || 0) > 200) {
+                if (
+                    this.state !== "CHASE" ||
+                    dist(this.x, this.y, this.lastKnownPos?.x || 0, this.lastKnownPos?.y || 0) > 200
+                ) {
                     this.investigatePos = { x, y };
                     this.state = "GO_TO_RADIO";
                     this.pathTimer = 0;
@@ -218,7 +225,7 @@ export class TeacherAI {
         this.returningToFusebox = false;
         this.investigatePos = {
             x: this.map.fusebox.x + this.map.fusebox.w / 2,
-            y: this.map.fusebox.y + this.map.fusebox.h / 2 + 24,
+            y: this.map.fusebox.y + this.map.fusebox.h / 2 + 24
         };
         if (this.state !== "STUNNED") {
             this.state = "INVESTIGATE_POWER";
@@ -380,6 +387,7 @@ export class TeacherAI {
                 } else if (this.stateTimer <= 0) {
                     this.state = "PATROL";
                 }
+
                 break;
             }
 
@@ -436,7 +444,11 @@ export class TeacherAI {
                 } else {
                     // Im Dunkeln herumirren
                     this.repairWanderTimer -= dt;
-                    if (this.repairWanderTimer <= 0 || !this.targetPos || dist(this.x, this.y, this.targetPos.x, this.targetPos.y) < 42) {
+                    if (
+                        this.repairWanderTimer <= 0 ||
+                        !this.targetPos ||
+                        dist(this.x, this.y, this.targetPos.x, this.targetPos.y) < 42
+                    ) {
                         this.pickPatrolTarget(unlockedMaxZone);
                         this.repairWanderTimer = 5.0;
                     }
@@ -495,110 +507,96 @@ export class TeacherAI {
                 this.pathTimer = BALANCE.teacher.pathUpdateInterval;
             }
 
-            let moveTarget = this.targetPos;
             while (this.path.length > 0 && dist(this.x, this.y, this.path[0].x, this.path[0].y) < 22) {
                 this.path.shift();
             }
-            if (this.path.length > 0) {
-                moveTarget = this.path[0];
-            }
 
-            const dx = moveTarget.x - this.x;
-            const dy = moveTarget.y - this.y;
-            const d = Math.hypot(dx, dy);
+            // Если A* не нашёл путь — не идём в упор через стену/дверь
+            if (this.path.length === 0) {
+                this.vx = 0;
+                this.vy = 0;
+                this.stuckTimer += dt * 1.5;
+                this.hardStuckTimer += dt * 1.5;
+            } else {
+                const moveTarget = this.path[0];
+                const dx = moveTarget.x - this.x;
+                const dy = moveTarget.y - this.y;
+                const d = Math.hypot(dx, dy);
 
-            if (d > 4) {
-                const stepX = (dx / d) * speed * dt;
-                const stepY = (dy / d) * speed * dt;
-                this.moveWithCollision(stepX, stepY);
+                if (d > 4) {
+                    const stepX = (dx / d) * speed * dt;
+                    const stepY = (dy / d) * speed * dt;
+                    this.moveWithCollision(stepX, stepY);
 
-                // Blickrichtung weich drehen
-                const desiredAngle = Math.atan2(dy, dx);
-                this.angle += angleDiff(desiredAngle, this.angle) * clamp(dt * 8.5, 0, 1);
-                if (Math.abs(dx) > 4) this.flipX = dx < 0;
+                    const desiredAngle = Math.atan2(dy, dx);
+                    this.angle += angleDiff(desiredAngle, this.angle) * clamp(dt * 8.5, 0, 1);
+                    if (Math.abs(dx) > 4) this.flipX = dx < 0;
 
-                // Normale unverschlossene Türen automatisch öffnen
-                this.autoOpenDoors();
+                    this.autoOpenDoors();
 
-                // Laufanimation & Fußspuren
-                this.walkPhase += dt * (speed / 24);
-                this.footprintTimer -= dt;
-                if (this.footprintTimer <= 0) {
-                    this.footprintTimer = BALANCE.teacher.footprintInterval;
-                    this.footprints.push({
-                        x: this.x + (Math.random() - 0.5) * 10,
-                        y: this.y + 8,
-                        angle: this.angle,
-                        life: BALANCE.teacher.footprintLifetime,
-                        maxLife: BALANCE.teacher.footprintLifetime,
-                    });
-                }
+                    this.walkPhase += dt * (speed / 24);
+                    this.footprintTimer -= dt;
+                    if (this.footprintTimer <= 0) {
+                        this.footprintTimer = BALANCE.teacher.footprintInterval;
+                        this.footprints.push({
+                            x: this.x + (Math.random() - 0.5) * 10,
+                            y: this.y + 8,
+                            angle: this.angle,
+                            life: BALANCE.teacher.footprintLifetime,
+                            maxLife: BALANCE.teacher.footprintLifetime
+                        });
+                    }
 
-                this.stepSoundTimer -= dt;
-                if (this.stepSoundTimer <= 0) {
-                    this.stepSoundTimer = this.state === "CHASE" ? 0.3 : 0.48;
-                    if (distToPlayer < 460) {
-                        this.audio.playStep(true, false);
+                    this.stepSoundTimer -= dt;
+                    if (this.stepSoundTimer <= 0) {
+                        this.stepSoundTimer = this.state === "CHASE" ? 0.3 : 0.48;
+                        if (distToPlayer < 460) {
+                            this.audio.playStep(true, false);
+                        }
                     }
                 }
             }
 
             // Anti-Stuck-Überwachung
             const moved = Math.hypot(this.x - this.lastX, this.y - this.lastY);
-if (moved < speed * dt * 0.15) {
-    this.stuckTimer += dt;
-    this.hardStuckTimer += dt;
+            if (moved < speed * dt * 0.15) {
+                this.stuckTimer += dt;
+                this.hardStuckTimer += dt;
 
-    if (this.stuckTimer > 0.75) {
-        this.path = this.pf.findPath(this.x, this.y, this.targetPos.x, this.targetPos.y);
-        this.pathTimer = 0.4;
-        this.stuckTimer = 0;
-    }
+                if (this.stuckTimer > 0.75) {
+                    this.path = this.pf.findPath(this.x, this.y, this.targetPos.x, this.targetPos.y);
+                    this.pathTimer = 0.4;
+                    this.stuckTimer = 0;
+                }
 
-    if (this.hardStuckTimer > 2.2) {
-        this.path = [];
-        this.hardStuckTimer = 0;
-        if (this.state === "PATROL" || this.state === "REPAIR_DELAY") {
-            this.pickPatrolTarget(unlockedMaxZone);
-        } else if (this.state === "SUSPICIOUS" || this.state === "SEARCH" || this.state === "CHASE") {
-            // Сдвигаем цель на доступную точку патруля рядом, чтобы не долбиться в дверь
-            this.lastKnownPos = null;
-            this.investigatePos = null;
-            this.state = "PATROL";
-            this.pickPatrolTarget(unlockedMaxZone);
-            
-            if (this.pathTimer <= 0 || this.path.length === 0) {
-    this.path = this.pf.findPath(this.x, this.y, this.targetPos.x, this.targetPos.y);
-    this.pathTimer = BALANCE.teacher.pathUpdateInterval;
-}
+                if (this.hardStuckTimer > 2.2) {
+                    this.path = [];
+                    this.hardStuckTimer = 0;
+                    this.stuckTimer = 0;
+                    if (this.state === "SUSPICIOUS" || this.state === "SEARCH" || this.state === "CHASE") {
+                        this.lastKnownPos = null;
+                        this.investigatePos = null;
+                        this.state = "PATROL";
+                    }
+                    this.pickPatrolTarget(unlockedMaxZone);
+                }
+            } else {
+                this.stuckTimer = 0;
+                this.hardStuckTimer = 0;
+            }
 
-while (this.path.length > 0 && dist(this.x, this.y, this.path[0].x, this.path[0].y) < 22) {
-    this.path.shift();
-}
-
-// Если путь пустой — не идём напрямую сквозь закрытую дверь/стену
-if (this.path.length === 0) {
-    this.vx = 0;
-    this.vy = 0;
-    this.stuckTimer += dt * 1.5;
-    // оставляем анти-стак ниже, чтобы она быстро переключилась
-} else {
-    // ... дальше твой расчёт dx, dy, moveWithCollision ...
-}
-
-            
+            this.lastX = this.x;
+            this.lastY = this.y;
+        } else {
+            this.vx = 0;
+            this.vy = 0;
+            this.lastX = this.x;
+            this.lastY = this.y;
         }
     }
-} else {
-    this.stuckTimer = 0;
-    this.hardStuckTimer = 0;
-}
-}
-}
-
 
     pickPatrolTarget(unlockedMaxZone) {
-        const candidates = this.map.patrolPoints.filter(p => p.zone <= unlockedMaxZone);
+        const candidates = this.map.patrolPoints.filter((p) => p.zone <= unlockedMaxZone);
         if (candidates.length === 0) return;
         let choice = pickRandom(candidates);
         for (let i = 0; i < 6; i++) {
@@ -635,7 +633,10 @@ if (this.path.length === 0) {
         const hbX = this.getHitbox(nx, this.y);
         let hitX = false;
         for (const s of solids) {
-            if (rectsOverlap(hbX, s)) { hitX = true; break; }
+            if (rectsOverlap(hbX, s)) {
+                hitX = true;
+                break;
+            }
         }
         if (!hitX) this.x = nx;
 
@@ -643,7 +644,10 @@ if (this.path.length === 0) {
         const hbY = this.getHitbox(this.x, ny);
         let hitY = false;
         for (const s of solids) {
-            if (rectsOverlap(hbY, s)) { hitY = true; break; }
+            if (rectsOverlap(hbY, s)) {
+                hitY = true;
+                break;
+            }
         }
         if (!hitY) this.y = ny;
 

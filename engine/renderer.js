@@ -46,9 +46,14 @@ export class GameRenderer {
 
         // Dezente Wasserlachen am Waschraum & rund um den Pool
         const waterSpots = [
-            [15.2 * T, 24.4 * T, 22], [22.1 * T, 24.5 * T, 18], [18.5 * T, 28.0 * T, 24],
-            [76.2 * T, 8.2 * T, 26], [79.0 * T, 12.8 * T, 32], [84.5 * T, 12.6 * T, 28],
-            [87.9 * T, 9.5 * T, 22], [81.0 * T, 5.2 * T, 24],
+            [15.2 * T, 24.4 * T, 22],
+            [22.1 * T, 24.5 * T, 18],
+            [18.5 * T, 28.0 * T, 24],
+            [76.2 * T, 8.2 * T, 26],
+            [79.0 * T, 12.8 * T, 32],
+            [84.5 * T, 12.6 * T, 28],
+            [87.9 * T, 9.5 * T, 22],
+            [81.0 * T, 5.2 * T, 24]
         ];
         for (const [x, y, r] of waterSpots) {
             this.decals.push({ type: "water", x, y, radius: r, rot: (x % 3) * 0.4, life: permanentLife });
@@ -56,10 +61,14 @@ export class GameRenderer {
 
         // Subtile Abnutzungs-/Kratzspuren an Türen & im Lager
         const wearSpots = [
-            [23.2 * T, 23.4 * T, 18, "scuff"], [25.6 * T, 23.5 * T, 20, "scuff"],
-            [39.8 * T, 18.2 * T, 20, "crack"], [41.5 * T, 17.5 * T, 16, "crack"],
-            [29.5 * T, 25.0 * T, 26, "scorch"], [34.2 * T, 28.4 * T, 18, "scuff"],
-            [43.8 * T, 27.2 * T, 22, "crack"], [60.2 * T, 26.8 * T, 20, "scuff"],
+            [23.2 * T, 23.4 * T, 18, "scuff"],
+            [25.6 * T, 23.5 * T, 20, "scuff"],
+            [39.8 * T, 18.2 * T, 20, "crack"],
+            [41.5 * T, 17.5 * T, 16, "crack"],
+            [29.5 * T, 25.0 * T, 26, "scorch"],
+            [34.2 * T, 28.4 * T, 18, "scuff"],
+            [43.8 * T, 27.2 * T, 22, "crack"],
+            [60.2 * T, 26.8 * T, 20, "scuff"]
         ];
         for (const [x, y, r, type] of wearSpots) {
             this.decals.push({ type, x, y, radius: r, rot: (y % 5) * 0.3, life: permanentLife });
@@ -78,7 +87,7 @@ export class GameRenderer {
                 x: map.fusebox.x + map.fusebox.w / 2,
                 y: map.fusebox.y + map.fusebox.h + 10,
                 radius: 42,
-                life: 999999,
+                life: 999999
             });
         }
 
@@ -93,12 +102,12 @@ export class GameRenderer {
                 radius: 12,
                 rot: Math.atan2(player.dashDirY, player.dashDirX),
                 color: "rgba(15,23,42,0.32)",
-                life: 16,
+                life: 16
             });
         }
 
         // Atmosphärische Partikel (rein visuell, festes Pool-Limit)
-        const targetCount = gfx.particles ? (gfx.ambientParticles ?? 60) : 0;
+        const targetCount = gfx.particles ? gfx.ambientParticles ?? 60 : 0;
         if (targetCount === 0) {
             this.ambientParticles.length = 0;
             return;
@@ -115,7 +124,7 @@ export class GameRenderer {
                 alpha: 0.14 + Math.random() * 0.26,
                 life: 3 + Math.random() * 5,
                 maxLife: 8,
-                kind: teacher.state === "CHASE" && Math.random() < 0.25 ? "ember" : (outdoor ? "mist" : "dust"),
+                kind: teacher.state === "CHASE" && Math.random() < 0.25 ? "ember" : outdoor ? "mist" : "dust"
             });
         }
         if (this.ambientParticles.length > targetCount) {
@@ -133,7 +142,7 @@ export class GameRenderer {
                 alpha: 0.95,
                 life: 0.28 + Math.random() * 0.22,
                 maxLife: 0.5,
-                kind: "spark",
+                kind: "spark"
             });
         }
 
@@ -146,8 +155,10 @@ export class GameRenderer {
             }
             pt.life -= dt;
             const outOfView =
-                pt.x < camera.x - 60 || pt.x > camera.x + viewW + 60 ||
-                pt.y < camera.y - 60 || pt.y > camera.y + viewH + 60;
+                pt.x < camera.x - 60 ||
+                pt.x > camera.x + viewW + 60 ||
+                pt.y < camera.y - 60 ||
+                pt.y > camera.y + viewH + 60;
             if (pt.life <= 0 || outOfView) {
                 if (pt.kind === "spark") {
                     this.ambientParticles.splice(i, 1);
@@ -156,7 +167,7 @@ export class GameRenderer {
                     pt.y = camera.y + Math.random() * viewH;
                     pt.life = 3.5 + Math.random() * 4.5;
                     pt.maxLife = pt.life;
-                    pt.kind = teacher.state === "CHASE" && Math.random() < 0.22 ? "ember" : (powerOn ? "dust" : "mist");
+                    pt.kind = teacher.state === "CHASE" && Math.random() < 0.22 ? "ember" : powerOn ? "dust" : "mist";
                 }
             }
         }
@@ -181,7 +192,7 @@ export class GameRenderer {
             pathfinder,
             activePrompt,
             interactTarget,
-            shakeOffset,
+            shakeOffset
         } = state;
 
         const gfx = state.graphics || {
@@ -199,7 +210,7 @@ export class GameRenderer {
             lightmapScale: 0.78,
             rayCount: 26,
             ambientParticles: 64,
-            maxDecals: 96,
+            maxDecals: 96
         };
 
         const dt = this.lastTime > 0 ? Math.min(0.05, Math.max(0, time - this.lastTime)) : 0.016;
@@ -277,7 +288,17 @@ export class GameRenderer {
         const renderables = [];
 
         for (const w of map.walls) {
-            if (!this.isVisible(w.x - 48, w.y - w.wallHeight - 36, w.w + 96, w.h + w.wallHeight + 72, camera, viewW, viewH)) {
+            if (
+                !this.isVisible(
+                    w.x - 48,
+                    w.y - w.wallHeight - 36,
+                    w.w + 96,
+                    w.h + w.wallHeight + 72,
+                    camera,
+                    viewW,
+                    viewH
+                )
+            ) {
                 continue;
             }
             renderables.push({ sortY: w.y + w.h, draw: () => this.drawWall(ctx, w, gfx, time, powerOn) });
@@ -321,13 +342,13 @@ export class GameRenderer {
         // Spieler
         renderables.push({
             sortY: player.y + 8,
-            draw: () => this.drawPlayer(ctx, player, playerSkin, time, gfx),
+            draw: () => this.drawPlayer(ctx, player, playerSkin, time, gfx)
         });
 
         // Frau Stöcker
         renderables.push({
             sortY: teacher.y + 10,
-            draw: () => this.drawTeacher(ctx, teacher, teacherSkin, time, gfx),
+            draw: () => this.drawTeacher(ctx, teacher, teacherSkin, time, gfx)
         });
 
         renderables.sort((a, b) => a.sortY - b.sortY);
@@ -389,7 +410,13 @@ export class GameRenderer {
 
         // 17) Präzises Fadenkreuz im Spielmodus
         if (state.mode === "playing") {
-            this.drawCrosshair(ctx, state.mouseX, state.mouseY, player.activeItemId === "kaka", player.poopCooldown > 0);
+            this.drawCrosshair(
+                ctx,
+                state.mouseX,
+                state.mouseY,
+                player.activeItemId === "kaka",
+                player.poopCooldown > 0
+            );
         }
     }
 
@@ -463,7 +490,7 @@ export class GameRenderer {
             metal: { bg: "#334155", stripe: "#283548" },
             vip: { bg: "#1e2a4a", stripe: "#17203a" },
             deck: { bg: "#785536", stripe: "#68482c" },
-            outdoor: { bg: "#8c6742", stripe: "#7a5836" },
+            outdoor: { bg: "#8c6742", stripe: "#7a5836" }
         };
 
         for (const f of map.floors) {
@@ -513,8 +540,12 @@ export class GameRenderer {
             if (gfx.shadows) {
                 const rad = Math.max(f.w, f.h) * 0.72;
                 const rg = ctx.createRadialGradient(
-                    f.x + f.w / 2, f.y + f.h / 2, Math.min(f.w, f.h) * 0.25,
-                    f.x + f.w / 2, f.y + f.h / 2, rad
+                    f.x + f.w / 2,
+                    f.y + f.h / 2,
+                    Math.min(f.w, f.h) * 0.25,
+                    f.x + f.w / 2,
+                    f.y + f.h / 2,
+                    rad
                 );
                 rg.addColorStop(0, "rgba(0,0,0,0)");
                 rg.addColorStop(1, "rgba(2, 6, 14, 0.26)");
@@ -601,19 +632,22 @@ export class GameRenderer {
         }
 
         // Animierte Kaustik-Wellen (zwei kreuzende Lagen!)
-        const layers = gfx.caustics >= 2 ? 2 : (gfx.caustics === 1 ? 1 : 0);
+        const layers = gfx.caustics >= 2 ? 2 : gfx.caustics === 1 ? 1 : 0;
         for (let l = 0; l < layers; l++) {
             ctx.strokeStyle = l === 0 ? "rgba(186, 230, 253, 0.34)" : "rgba(125, 211, 252, 0.22)";
             ctx.lineWidth = l === 0 ? 2.6 : 1.8;
             for (let i = 0; i < 6; i++) {
-                const wy = p.y + 30 + i * 44 + (l * 14);
+                const wy = p.y + 30 + i * 44 + l * 14;
                 const off = Math.sin(time * (1.8 + l * 0.7) + i * 1.1 + l * 2.2) * (18 + l * 8);
                 ctx.beginPath();
                 ctx.moveTo(p.x + 18 + off * 0.4, wy);
                 ctx.bezierCurveTo(
-                    p.x + p.w * 0.3 + off, wy - 12,
-                    p.x + p.w * 0.7 - off, wy + 12,
-                    p.x + p.w - 18 - off * 0.3, wy
+                    p.x + p.w * 0.3 + off,
+                    wy - 12,
+                    p.x + p.w * 0.7 - off,
+                    wy + 12,
+                    p.x + p.w - 18 - off * 0.3,
+                    wy
                 );
                 ctx.stroke();
             }
@@ -751,7 +785,7 @@ export class GameRenderer {
         ctx.restore();
     }
 
-    drawWall(ctx, w, gfx, time, powerOn) {
+    drawWall(ctx, w, gfx, _time, powerOn) {
         const d = Math.round(w.wallHeight * BALANCE.world.wallDepthFactor);
         ctx.save();
         ctx.lineWidth = 2;
@@ -769,9 +803,7 @@ export class GameRenderer {
         ctx.stroke();
 
         // Vorderseite (mit prozeduraler Schott-/Rumpf-Textur)
-        const frontPat = gfx.textures
-            ? this.textures.getPattern(ctx, w.isHull ? "wallHull" : "wallFront")
-            : null;
+        const frontPat = gfx.textures ? this.textures.getPattern(ctx, w.isHull ? "wallHull" : "wallFront") : null;
         ctx.fillStyle = frontPat || w.frontColor || "#2c3a47";
         ctx.fillRect(w.x, w.y - w.wallHeight, w.w, w.h + w.wallHeight);
 
@@ -1113,8 +1145,8 @@ export class GameRenderer {
         }
 
         const isMetal = c.style === "metal";
-        const topCol = c.opened ? "#374151" : (isMetal ? "#64748b" : c.style === "supply" ? "#b45309" : "#92400e");
-        const frontCol = c.opened ? "#1f2937" : (isMetal ? "#475569" : c.style === "supply" ? "#78350f" : "#6c2e0a");
+        const topCol = c.opened ? "#374151" : isMetal ? "#64748b" : c.style === "supply" ? "#b45309" : "#92400e";
+        const frontCol = c.opened ? "#1f2937" : isMetal ? "#475569" : c.style === "supply" ? "#78350f" : "#6c2e0a";
 
         ctx.strokeStyle = "#0b1120";
         ctx.lineWidth = 2;
@@ -1122,9 +1154,8 @@ export class GameRenderer {
         ctx.fillRect(c.x, c.y - 14, c.w, c.h + 14);
         ctx.strokeRect(c.x, c.y - 14, c.w, c.h + 14);
 
-        ctx.fillStyle = (!c.opened && !isMetal && gfx.textures)
-            ? (this.textures.getPattern(ctx, "woodCrate") || topCol)
-            : topCol;
+        ctx.fillStyle =
+            !c.opened && !isMetal && gfx.textures ? this.textures.getPattern(ctx, "woodCrate") || topCol : topCol;
         ctx.fillRect(c.x, c.y - 14, c.w, c.h * 0.62);
         ctx.strokeRect(c.x, c.y - 14, c.w, c.h * 0.62);
 
@@ -1157,8 +1188,10 @@ export class GameRenderer {
         ctx.strokeStyle = "#1e293b";
         ctx.lineWidth = 5;
         ctx.beginPath();
-        ctx.moveTo(f.x + 12, f.y - 22); ctx.lineTo(f.x + 12, f.y - 42);
-        ctx.moveTo(f.x + f.w - 12, f.y - 22); ctx.lineTo(f.x + f.w - 12, f.y - 42);
+        ctx.moveTo(f.x + 12, f.y - 22);
+        ctx.lineTo(f.x + 12, f.y - 42);
+        ctx.moveTo(f.x + f.w - 12, f.y - 22);
+        ctx.lineTo(f.x + f.w - 12, f.y - 42);
         ctx.stroke();
 
         if (highlight) {
@@ -1265,7 +1298,7 @@ export class GameRenderer {
             ctx.arc(radio.x, radio.y, wave, 0, Math.PI * 2);
             ctx.stroke();
             if (gfx.bloom) {
-                const w2 = (((time * 95) + 39) % 78) + 18;
+                const w2 = ((time * 95 + 39) % 78) + 18;
                 ctx.strokeStyle = `rgba(253, 186, 116, ${Math.max(0, 0.7 - w2 / 96)})`;
                 ctx.lineWidth = 2;
                 ctx.beginPath();
@@ -1310,7 +1343,8 @@ export class GameRenderer {
 
         let rgb = "255, 248, 232";
         if (teacher.state === "CHASE" || teacher.state === "CAPTURE") rgb = "255, 42, 42";
-        else if (teacher.state === "SUSPICIOUS" || teacher.state === "SEARCH" || teacher.state === "GO_TO_RADIO") rgb = "255, 165, 20";
+        else if (teacher.state === "SUSPICIOUS" || teacher.state === "SEARCH" || teacher.state === "GO_TO_RADIO")
+            rgb = "255, 165, 20";
         else if (teacher.state === "INVESTIGATE_POWER" || teacher.state === "REPAIR_DELAY") rgb = "56, 189, 248";
 
         const alpha = (teacher.state === "CHASE" ? 0.36 : 0.22) + Math.sin(time * 8) * 0.025;
@@ -1366,7 +1400,13 @@ export class GameRenderer {
         // Linse
         ctx.fillStyle = "#0f172a";
         ctx.fillRect(10, -4, 4, 8);
-        const ledCol = powerOn ? (cam.detectMeter > 10 ? "#ef4444" : (Math.sin(time * 5) > 0 ? "#ef4444" : "#38bdf8")) : "#475569";
+        const ledCol = powerOn
+            ? cam.detectMeter > 10
+                ? "#ef4444"
+                : Math.sin(time * 5) > 0
+                  ? "#ef4444"
+                  : "#38bdf8"
+            : "#475569";
         ctx.fillStyle = ledCol;
         ctx.beginPath();
         ctx.arc(6, 0, 3.2, 0, Math.PI * 2);
@@ -1398,8 +1438,8 @@ export class GameRenderer {
 
         const bob = p.isMoving ? Math.sin(p.walkPhase * 2) * 3.5 : Math.sin(time * 2.8) * 1.6;
         const breath = p.isMoving ? 1 : 1 + Math.sin(time * 2.8) * 0.018;
-        const squashX = p.crouching ? 1.12 : (p.hitFlashTimer > 0 ? 1.2 : 1 / breath);
-        const squashY = p.crouching ? 0.78 : (p.hitFlashTimer > 0 ? 0.8 : breath);
+        const squashX = p.crouching ? 1.12 : p.hitFlashTimer > 0 ? 1.2 : 1 / breath;
+        const squashY = p.crouching ? 0.78 : p.hitFlashTimer > 0 ? 0.8 : breath;
 
         if (p.inBox) {
             ctx.save();
@@ -1444,6 +1484,27 @@ export class GameRenderer {
             ctx.fillStyle = "#facc15";
             ctx.fillRect(p.x - bw / 2 + 1, p.y - 83, (bw - 2) * pct, 7);
         }
+        // Реплика игрока (по аналогии с Frau Stöcker)
+        if (p.voiceTimer > 0 && p.voiceLine) {
+            ctx.save();
+            ctx.font = "bold 13px 'Segoe UI', Arial, sans-serif";
+            ctx.textAlign = "center";
+            const tw = ctx.measureText(p.voiceLine).width + 18;
+            const bx = p.x - tw / 2;
+            const by = p.y - (p.actionTimer > 0 ? 124 : 102);
+
+            ctx.fillStyle = "rgba(255, 255, 255, 0.96)";
+            ctx.strokeStyle = "#0f172a";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(bx, by, tw, 24, 8);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = "#0f172a";
+            ctx.fillText(p.voiceLine, p.x, by + 16);
+            ctx.restore();
+        }
     }
 
     drawTeacher(ctx, t, skin, time, gfx) {
@@ -1459,9 +1520,13 @@ export class GameRenderer {
         ctx.fill();
 
         const isStunned = t.state === "STUNNED";
-        const bob = isStunned ? 0 : (Math.hypot(t.vx, t.vy) > 0.2 ? Math.sin(t.walkPhase * 2) * 4 : Math.sin(time * 2.2) * 1.5);
-        const sqX = isStunned ? 1.24 : (t.hitFlashTimer > 0 ? 1.2 : 1);
-        const sqY = isStunned ? 0.72 : (t.hitFlashTimer > 0 ? 0.8 : 1);
+        const bob = isStunned
+            ? 0
+            : Math.hypot(t.vx, t.vy) > 0.2
+              ? Math.sin(t.walkPhase * 2) * 4
+              : Math.sin(time * 2.2) * 1.5;
+        const sqX = isStunned ? 1.24 : t.hitFlashTimer > 0 ? 1.2 : 1;
+        const sqY = isStunned ? 0.72 : t.hitFlashTimer > 0 ? 0.8 : 1;
 
         // Gefahr-Aura bei CHASE
         if (gfx.bloom && t.state === "CHASE") {
@@ -1586,20 +1651,20 @@ export class GameRenderer {
 
     drawCrosshair(ctx, mx, my, isThrow, cooling) {
         ctx.save();
-        ctx.strokeStyle = cooling
-            ? "rgba(148, 163, 184, 0.45)"
-            : isThrow
-                ? "#f59e0b"
-                : "rgba(248, 250, 252, 0.72)";
+        ctx.strokeStyle = cooling ? "rgba(148, 163, 184, 0.45)" : isThrow ? "#f59e0b" : "rgba(248, 250, 252, 0.72)";
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.arc(mx, my, isThrow ? 9 : 6, 0, Math.PI * 2);
         ctx.stroke();
         ctx.beginPath();
-        ctx.moveTo(mx - 12, my); ctx.lineTo(mx - 4, my);
-        ctx.moveTo(mx + 4, my); ctx.lineTo(mx + 12, my);
-        ctx.moveTo(mx, my - 12); ctx.lineTo(mx, my - 4);
-        ctx.moveTo(mx, my + 4); ctx.lineTo(mx, my + 12);
+        ctx.moveTo(mx - 12, my);
+        ctx.lineTo(mx - 4, my);
+        ctx.moveTo(mx + 4, my);
+        ctx.lineTo(mx + 12, my);
+        ctx.moveTo(mx, my - 12);
+        ctx.lineTo(mx, my - 4);
+        ctx.moveTo(mx, my + 4);
+        ctx.lineTo(mx, my + 12);
         ctx.stroke();
         ctx.restore();
     }

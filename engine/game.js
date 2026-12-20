@@ -47,12 +47,13 @@ export class Game {
         window.addEventListener("resize", () => this.resize());
 
         this.initRun();
+
         this.assets.preloadAll().then(() => {
             this.ui.syncSettings(this.settings);
             this.ui.syncGraphics(this.graphics);
             this.ui.renderSkinsModal();
             this.ui.showScreen("menu");
-            requestAnimationFrame(ts => this.loop(ts));
+            requestAnimationFrame((ts) => this.loop(ts));
         });
     }
 
@@ -61,7 +62,7 @@ export class Game {
             difficulty: "leicht",
             muted: false,
             playerSkin: SKINS.player[0].id,
-            teacherSkin: SKINS.teacher[0].id,
+            teacherSkin: SKINS.teacher[0].id
         };
         try {
             const raw = localStorage.getItem(STORAGE_KEY);
@@ -137,7 +138,7 @@ export class Game {
             y: 0,
             playTimer: 0,
             pulseTimer: 0,
-            batteries: 0,
+            batteries: 0
         };
 
         this.player = {
@@ -160,6 +161,12 @@ export class Game {
             dashDirX: 0,
             dashDirY: 0,
             poopCooldown: 0,
+            poopCooldown: 0,
+            voiceLine: "",
+            voiceTimer: 0,
+            voiceCooldown: 0,
+            poopLineIndex: 0,
+
             hitFlashTimer: 0,
             walkPhase: 0,
             stepTimer: 0,
@@ -178,8 +185,8 @@ export class Game {
                 x: cx - BALANCE.player.hitboxW / 2,
                 y: cy - BALANCE.player.hitboxH / 2,
                 w: BALANCE.player.hitboxW,
-                h: BALANCE.player.hitboxH,
-            }),
+                h: BALANCE.player.hitboxH
+            })
         };
 
         // Start-Kaka (begrenzt mit Cooldown!)
@@ -187,14 +194,14 @@ export class Game {
 
         this.camera = {
             x: clamp(this.player.x - this.viewW / 2, 0, Math.max(0, this.map.width - this.viewW)),
-            y: clamp(this.player.y - this.viewH / 2, 0, Math.max(0, this.map.height - this.viewH)),
+            y: clamp(this.player.y - this.viewH / 2, 0, Math.max(0, this.map.height - this.viewH))
         };
 
         this.qte = {
             active: false,
             progress: 0,
             timeLeft: 0,
-            maxTime: 5,
+            maxTime: 5
         };
 
         this.interactTarget = null;
@@ -275,7 +282,7 @@ export class Game {
     // ------------------------------------------------------------
     hasItem(itemId) {
         if (this.player.keyring.has(itemId)) return true;
-        return this.player.hotbar.some(s => s && s.id === itemId && s.count > 0);
+        return this.player.hotbar.some((s) => s && s.id === itemId && s.count > 0);
     }
 
     countItem(itemId) {
@@ -321,7 +328,7 @@ export class Game {
 
         // Stapelbare Items auffüllen
         if (def.stackable) {
-            const existing = this.player.hotbar.find(s => s && s.id === itemId);
+            const existing = this.player.hotbar.find((s) => s && s.id === itemId);
             if (existing) {
                 const max = def.maxStack || 9;
                 const room = max - existing.count;
@@ -339,7 +346,7 @@ export class Game {
         }
 
         // Freien Slot suchen
-        const emptyIdx = this.player.hotbar.findIndex(s => s === null);
+        const emptyIdx = this.player.hotbar.findIndex((s) => s === null);
         if (emptyIdx === -1) {
             if (!silent) this.ui.showToast(TEXTS.toasts.inventoryFull, "warn");
             return false;
@@ -350,7 +357,7 @@ export class Game {
 
         // Falls Rekorder aufgenommen wurde -> bereits eingesammelte Batterien automatisch einsetzen!
         if (itemId === "radio") {
-            const batSlotIdx = this.player.hotbar.findIndex(s => s && s.id === "batterie");
+            const batSlotIdx = this.player.hotbar.findIndex((s) => s && s.id === "batterie");
             if (batSlotIdx !== -1) {
                 const bats = this.player.hotbar[batSlotIdx];
                 const move = Math.min(BALANCE.items.radioBatteriesRequired - this.radio.batteries, bats.count);
@@ -421,7 +428,7 @@ export class Game {
             this.shakeTimer > 0
                 ? {
                       x: (Math.random() - 0.5) * this.shakeAmp * 2,
-                      y: (Math.random() - 0.5) * this.shakeAmp * 2,
+                      y: (Math.random() - 0.5) * this.shakeAmp * 2
                   }
                 : { x: 0, y: 0 };
 
@@ -450,11 +457,11 @@ export class Game {
             mode: this.mode,
             mouseX: this.input.mouseX,
             mouseY: this.input.mouseY,
-            graphics: this.graphics,
+            graphics: this.graphics
         });
 
         this.input.endFrame();
-        requestAnimationFrame(ts => this.loop(ts));
+        requestAnimationFrame((ts) => this.loop(ts));
     }
 
     handleGlobalKeys() {
@@ -493,6 +500,8 @@ export class Game {
         if (p.poopCooldown > 0) p.poopCooldown = Math.max(0, p.poopCooldown - dt);
         if (p.dashCooldown > 0) p.dashCooldown = Math.max(0, p.dashCooldown - dt);
         if (p.hitFlashTimer > 0) p.hitFlashTimer = Math.max(0, p.hitFlashTimer - dt);
+        if (p.voiceTimer > 0) p.voiceTimer = Math.max(0, p.voiceTimer - dt);
+        if (p.voiceCooldown > 0) p.voiceCooldown = Math.max(0, p.voiceCooldown - dt);
 
         // Sprung (Leertaste)
         if (this.input.wasPressed("Space") && !p.isJumping) {
@@ -522,7 +531,8 @@ export class Game {
             !p.inBox &&
             p.stamina >= BALANCE.player.dashStaminaCost
         ) {
-            let ix = 0, iy = 0;
+            let ix = 0,
+                iy = 0;
             if (this.input.isDown("KeyW", "ArrowUp")) iy -= 1;
             if (this.input.isDown("KeyS", "ArrowDown")) iy += 1;
             if (this.input.isDown("KeyA", "ArrowLeft")) ix -= 1;
@@ -544,20 +554,29 @@ export class Game {
         }
 
         // Bewegung
-        let mdx = 0, mdy = 0;
+        let mdx = 0,
+            mdy = 0;
         if (this.input.isDown("KeyW", "ArrowUp")) mdy -= 1;
         if (this.input.isDown("KeyS", "ArrowDown")) mdy += 1;
-        if (this.input.isDown("KeyA", "ArrowLeft")) { mdx -= 1; p.flipX = true; }
-        if (this.input.isDown("KeyD", "ArrowRight")) { mdx += 1; p.flipX = false; }
+        if (this.input.isDown("KeyA", "ArrowLeft")) {
+            mdx -= 1;
+            p.flipX = true;
+        }
+        if (this.input.isDown("KeyD", "ArrowRight")) {
+            mdx += 1;
+            p.flipX = false;
+        }
 
-        const wantSprint = this.input.isDown("ShiftLeft", "ShiftRight") && (mdx !== 0 || mdy !== 0) && !p.crouching && !p.inBox;
+        const wantSprint =
+            this.input.isDown("ShiftLeft", "ShiftRight") && (mdx !== 0 || mdy !== 0) && !p.crouching && !p.inBox;
         let sprinting = false;
         if (wantSprint && !p.exhausted && p.stamina > 0) {
             sprinting = true;
             p.stamina = Math.max(0, p.stamina - BALANCE.player.staminaDrainPerSec * dt);
             if (p.stamina <= 0) p.exhausted = true;
         } else {
-            const regen = BALANCE.player.staminaRegenPerSec * (p.exhausted ? BALANCE.player.staminaRegenExhaustedMult : 1);
+            const regen =
+                BALANCE.player.staminaRegenPerSec * (p.exhausted ? BALANCE.player.staminaRegenExhaustedMult : 1);
             p.stamina = Math.min(BALANCE.player.maxStamina, p.stamina + regen * dt);
             if (p.exhausted && p.stamina >= BALANCE.player.exhaustedRecoveryThreshold) {
                 p.exhausted = false;
@@ -593,8 +612,8 @@ export class Game {
                 const noise = sprinting
                     ? BALANCE.player.noiseSprint
                     : p.crouching || p.inBox
-                    ? BALANCE.player.noiseCrouch
-                    : BALANCE.player.noiseWalk;
+                      ? BALANCE.player.noiseCrouch
+                      : BALANCE.player.noiseWalk;
                 this.teacher.hearNoise(p.x, p.y, noise, "step");
             }
         } else {
@@ -634,7 +653,7 @@ export class Game {
             unlockedMaxZone: this.unlockedMaxZone,
             radio: this.radio,
             onPowerRestored: () => this.restorePower(),
-            onRadioTurnedOff: () => this.stopRadio(true),
+            onRadioTurnedOff: () => this.stopRadio(true)
         });
 
         // Projektile, Kleckse, Bananenfallen, Partikel
@@ -661,7 +680,10 @@ export class Game {
         const hbX = this.player.getHitbox(nx, this.player.y);
         let hitX = false;
         for (const s of solids) {
-            if (rectsOverlap(hbX, s)) { hitX = true; break; }
+            if (rectsOverlap(hbX, s)) {
+                hitX = true;
+                break;
+            }
         }
         if (!hitX) this.player.x = nx;
 
@@ -669,13 +691,27 @@ export class Game {
         const hbY = this.player.getHitbox(this.player.x, ny);
         let hitY = false;
         for (const s of solids) {
-            if (rectsOverlap(hbY, s)) { hitY = true; break; }
+            if (rectsOverlap(hbY, s)) {
+                hitY = true;
+                break;
+            }
         }
         if (!hitY) this.player.y = ny;
 
         // Sicherheitsgrenzen (Yacht-Rumpf)
         this.player.x = clamp(this.player.x, 108, this.map.width - 108);
         this.player.y = clamp(this.player.y, 108, this.map.height - 108);
+    }
+    sayPlayerPoopLine() {
+        const lines = TEXTS.playerLines?.poopThrow;
+        if (!lines || lines.length === 0) return;
+        if (this.player.voiceCooldown > 0) return;
+
+        const idx = this.player.poopLineIndex % lines.length;
+        this.player.voiceLine = lines[idx];
+        this.player.poopLineIndex = (idx + 1) % lines.length;
+        this.player.voiceTimer = 2.6;
+        this.player.voiceCooldown = 1.0;
     }
 
     useActiveItem() {
@@ -692,6 +728,7 @@ export class Game {
             this.consumeItem("kaka", 1);
             p.poopCooldown = BALANCE.items.poopCooldown;
             this.audio.playPoopThrow();
+            this.sayPlayerPoopLine();
             this.bullets.push({
                 x: p.x,
                 y: p.y - 12,
@@ -701,7 +738,7 @@ export class Game {
                 vy: Math.sin(p.aimAngle) * BALANCE.items.poopSpeed,
                 rotation: 0,
                 rotSpeed: (Math.random() - 0.5) * 14,
-                active: true,
+                active: true
             });
             return;
         }
@@ -800,7 +837,7 @@ export class Game {
                 x: lbx,
                 y: lb.y,
                 text: TEXTS.prompts.escapeBoat,
-                color: "#22c55e",
+                color: "#22c55e"
             };
             bestDist = 0;
         }
@@ -817,7 +854,7 @@ export class Game {
                     x: pk.x,
                     y: pk.y,
                     text: TEXTS.prompts.pickup.replace("{item}", getItemDef(pk.itemId).name),
-                    color: "#38bdf8",
+                    color: "#38bdf8"
                 };
             }
         }
@@ -836,7 +873,7 @@ export class Game {
                     x: cx,
                     y: c.y,
                     text: TEXTS.prompts.openCrate,
-                    color: "#facc15",
+                    color: "#facc15"
                 };
             }
         }
@@ -850,14 +887,10 @@ export class Game {
             let text = TEXTS.prompts.fuseboxOk;
             let color = "#94a3b8";
             if (!fb.unlocked) {
-                text = this.hasItem("key_power")
-                    ? "[E] Schaltkasten aufschließen"
-                    : TEXTS.prompts.fuseboxLocked;
+                text = this.hasItem("key_power") ? "[E] Schaltkasten aufschließen" : TEXTS.prompts.fuseboxLocked;
                 color = this.hasItem("key_power") ? "#facc15" : "#ef4444";
             } else if (!fb.wiresCut) {
-                text = this.hasItem("cutters")
-                    ? TEXTS.prompts.fuseboxCut
-                    : TEXTS.prompts.fuseboxOpenNeedCutters;
+                text = this.hasItem("cutters") ? TEXTS.prompts.fuseboxCut : TEXTS.prompts.fuseboxOpenNeedCutters;
                 color = this.hasItem("cutters") ? "#38bdf8" : "#f59e0b";
             } else {
                 text = TEXTS.prompts.fuseboxCutDone;
@@ -974,7 +1007,10 @@ export class Game {
                         this.triggerNightTransition(dr.nightUnlock);
                     }
                 } else {
-                    this.ui.showToast(TEXTS.prompts.lockedKey.replace("{key}", getItemDef(dr.requiredItem).name), "warn");
+                    this.ui.showToast(
+                        TEXTS.prompts.lockedKey.replace("{key}", getItemDef(dr.requiredItem).name),
+                        "warn"
+                    );
                 }
             } else {
                 dr.open = !dr.open;
@@ -1019,7 +1055,7 @@ export class Game {
         this.mode = "nightComplete";
         const info = TEXTS.nightComplete[completedNight] || {
             title: `Du hast Nacht ${completedNight} überlebt!`,
-            subtitle: "",
+            subtitle: ""
         };
         this.ui.showNightComplete(info.title, info.subtitle);
     }
@@ -1142,12 +1178,14 @@ export class Game {
             let hitWall = false;
             const bRect = { x: b.x - 8, y: b.y - 8, w: 16, h: 16 };
             for (const s of solids) {
-                if (rectsOverlap(bRect, s)) { hitWall = true; break; }
+                if (rectsOverlap(bRect, s)) {
+                    hitWall = true;
+                    break;
+                }
             }
 
             // Treffer auf Frau Stöcker
-            const hitTeacher =
-                dist(b.x, b.y, this.teacher.x, this.teacher.y - 16) < 42 && b.z > -75;
+            const hitTeacher = dist(b.x, b.y, this.teacher.x, this.teacher.y - 16) < 42 && b.z > -75;
 
             if (hitTeacher) {
                 this.teacher.applyPoopHit();
@@ -1208,7 +1246,7 @@ export class Game {
                 size: 2.5 + Math.random() * 3.5,
                 color,
                 life: 0.35 + Math.random() * 0.35,
-                maxLife: 0.7,
+                maxLife: 0.7
             });
         }
     }
@@ -1235,7 +1273,7 @@ export class Game {
             active: true,
             progress: 18,
             timeLeft: this.diffCfg.qteMaxTime,
-            maxTime: this.diffCfg.qteMaxTime,
+            maxTime: this.diffCfg.qteMaxTime
         };
         this.ui.showQTE(true, this.qte.progress, this.qte.timeLeft / this.qte.maxTime);
     }
@@ -1326,7 +1364,7 @@ export class Game {
             ["key_1", 1],
             ["key_2", 1],
             ["key_3", 1],
-            ["key_power", 1],
+            ["key_power", 1]
         ];
         for (const [id, cnt] of list) {
             this.addItem(id, cnt, true);
@@ -1337,7 +1375,7 @@ export class Game {
     }
 
     debugTeleportNextDoor() {
-        const nextDoor = this.map.doors.find(d => d.isSectionDoor && d.locked);
+        const nextDoor = this.map.doors.find((d) => d.isSectionDoor && d.locked);
         if (!nextDoor) {
             this.debugTeleportBoat();
             return;
@@ -1373,7 +1411,7 @@ export class Game {
     }
 
     debugUnlockNextNight() {
-        const nextDoor = this.map.doors.find(d => d.isSectionDoor && d.locked);
+        const nextDoor = this.map.doors.find((d) => d.isSectionDoor && d.locked);
         if (!nextDoor) return;
         nextDoor.locked = false;
         nextDoor.open = true;
